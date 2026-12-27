@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" width="300" height="64" role="img" aria-label="HostsPal">
+  <defs>
+    <linearGradient id="hp-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14B8A6"/>
+      <stop offset="1" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#hp-grad)"/>
+  <path fill="#FFFFFF" d="M32 10 L49 16.5 V30.5 C49 41.5 41.5 49.5 32 53.5 C22.5 49.5 15 41.5 15 30.5 V16.5 Z"/>
+  <path fill="none" stroke="#1D4ED8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M24 31.5 L29.5 37 L40.5 26"/>
+  <text x="80" y="44" font-family="Segoe UI Variable Display, Segoe UI, Inter, Helvetica, Arial, sans-serif"
+        font-size="34" font-weight="600" fill="#0F172A">Hosts<tspan fill="#2563EB">Pal</tspan></text>
+</svg>

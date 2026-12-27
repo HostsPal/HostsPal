@@ -1,0 +1,13 @@
+# Changelog
+
+## 1.0.0 – 2026-12-27
+
+First public release.
+
+- Blocklists that update themselves after boot and every 24 hours
+- Suggested lists with size and load time; HostsPal measures how long Windows needs to load the hosts file
+- Own entries in groups, whitelist
+- Protection switch in the window and the notification area, with pauses of 5 minutes or 1 hour
+- Backup before every write; sections of other tools (e.g. Docker Desktop) stay untouched
+- One EXE with installation, uninstallation and program updates (SHA-256 checked)
+- Export and import, English and German

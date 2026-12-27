@@ -1,0 +1,760 @@
+<Window x:Class="HostsPal.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:HostsPal.ViewModels"
+        xmlns:l="clr-namespace:HostsPal.Infrastructure"
+        Style="{StaticResource WindowStyle}"
+        Title="{Binding WindowTitle}"
+        Icon="/Assets/hostspal.ico"
+        Width="1240" Height="780" MinWidth="960" MinHeight="580"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.InputBindings>
+        <KeyBinding Key="S" Modifiers="Control" Command="{Binding ApplyCommand}" />
+        <KeyBinding Key="N" Modifiers="Control" Command="{Binding AddEntryCommand}" />
+        <KeyBinding Key="F5" Command="{Binding UpdateAllSourcesCommand}" />
+    </Window.InputBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <DockPanel Grid.Row="0" Margin="20,16,20,10" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                <ContentControl Width="40" Height="40" Content="{StaticResource LogoMark}" />
+                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="HostsPal" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock Style="{StaticResource Hint}" Text="{Binding LastAppliedText}" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Protection on/off (same switch as in the tray menu) -->
+            <Border DockPanel.Dock="Left" Margin="28,0,0,0" Height="36" VerticalAlignment="Center"
+                    CornerRadius="18" Padding="14,0,12,0" BorderThickness="1">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="#E8F5E9" />
+                        <Setter Property="BorderBrush" Value="#B9DDBD" />
+                        <Setter Property="ToolTip" Value="{l:Loc Header.ProtectionTip}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ProtectionEnabled}" Value="False">
+                                <Setter Property="Background" Value="{StaticResource WarningSoftBrush}" />
+                                <Setter Property="BorderBrush" Value="{StaticResource WarningBorderBrush}" />
+                            </DataTrigger>
+                            <!-- writing / Windows loading: neutral look, explanation as tooltip -->
+                            <DataTrigger Binding="{Binding HasActivity}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                                <Setter Property="BorderBrush" Value="#B5D3F0" />
+                                <Setter Property="ToolTip" Value="{l:Loc Header.ActivityTip}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock FontSize="15" Margin="0,0,8,0" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                        <TextBlock.RenderTransform>
+                            <RotateTransform />
+                        </TextBlock.RenderTransform>
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+                                <Setter Property="Text" Value="&#xEA18;" />
+                                <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ProtectionEnabled}" Value="False">
+                                        <Setter Property="Foreground" Value="{StaticResource WarningTextBrush}" />
+                                    </DataTrigger>
+                                    <!-- spinning sync icon while something is happening -->
+                                    <DataTrigger Binding="{Binding HasActivity}" Value="True">
+                                        <Setter Property="Text" Value="&#xE895;" />
+                                        <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                        <DataTrigger.EnterActions>
+                                            <BeginStoryboard x:Name="Spin">
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetProperty="(TextBlock.RenderTransform).(RotateTransform.Angle)"
+                                                                     From="0" To="360" Duration="0:0:1.2" RepeatBehavior="Forever" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </DataTrigger.EnterActions>
+                                        <DataTrigger.ExitActions>
+                                            <StopStoryboard BeginStoryboardName="Spin" />
+                                        </DataTrigger.ExitActions>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock VerticalAlignment="Center" Margin="0,0,12,0" Typography.NumeralAlignment="Tabular">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="{l:Loc Header.ProtectionOn}" />
+                                <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                                <Setter Property="MinWidth" Value="96" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ProtectionEnabled}" Value="False">
+                                        <Setter Property="Text" Value="{Binding ProtectionOffText}" />
+                                        <Setter Property="Foreground" Value="{StaticResource WarningTextBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding HasActivity}" Value="True">
+                                        <Setter Property="Text" Value="{Binding Activity}" />
+                                        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                                        <Setter Property="FontWeight" Value="Normal" />
+                                        <Setter Property="MinWidth" Value="230" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center"
+                              AutomationProperties.Name="{l:Loc Tray.Protection}"
+                              IsChecked="{Binding ProtectionEnabled}" IsEnabled="{Binding CanToggleProtection}" />
+                    <!-- pause for a while (on again by itself) -->
+                    <Button Style="{StaticResource SubtleButton}" Tag="&#xE769;" Padding="6,4" MinHeight="26" Margin="6,0,-4,0"
+                            VerticalAlignment="Center" ToolTip="{l:Loc Header.PauseTip}" Click="PauseButton_Click"
+                            AutomationProperties.Name="{l:Loc Header.PauseTip}"
+                            IsEnabled="{Binding CanToggleProtection}"
+                            Visibility="{Binding ProtectionEnabled, Converter={StaticResource BoolToVis}}">
+                        <Button.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="{l:Loc Pause.5}" Command="{Binding PauseCommand}" CommandParameter="5" />
+                                <MenuItem Header="{l:Loc Pause.60}" Command="{Binding PauseCommand}" CommandParameter="60" />
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Background="{StaticResource WarningSoftBrush}" BorderBrush="{StaticResource WarningBorderBrush}"
+                        BorderThickness="1" CornerRadius="16" Padding="12,0" Margin="0,0,12,0"
+                        Height="32" VerticalAlignment="Center"
+                        Visibility="{Binding PendingChanges, Converter={StaticResource BoolToVis}}"
+                        ToolTip="{l:Loc Header.PendingTip}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="7" Height="7" Fill="#C98A00" Margin="0,0,7,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{l:Loc Header.Pending}" Foreground="{StaticResource WarningTextBrush}" FontSize="12"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+                <Button Style="{StaticResource SubtleButton}" Margin="0,0,8,0" Tag="&#xE896;"
+                        Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"
+                        Command="{Binding InstallUpdateCommand}"
+                        Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVis}}"
+                        Content="{Binding AvailableUpdate.VersionText}" ContentStringFormat="{l:Loc Header.UpdateAvailable}"
+                        ToolTip="{l:Loc Header.UpdateTip}" />
+                <Button Content="{l:Loc Header.UpdateAndApply}" Tag="&#xE895;" Margin="0,0,8,0"
+                        Command="{Binding UpdateAndApplyCommand}" ToolTip="{l:Loc Header.UpdateAndApplyTip}" />
+                <Button Content="{l:Loc Header.Apply}" Tag="&#xE74E;" Style="{StaticResource AccentButton}" Padding="16,5"
+                        Command="{Binding ApplyCommand}" ToolTip="{l:Loc Header.ApplyTip}" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Admin banner -->
+        <Border Grid.Row="1" Margin="20,0,20,10" Padding="12,8" CornerRadius="6"
+                Background="{StaticResource WarningSoftBrush}" BorderBrush="{StaticResource WarningBorderBrush}" BorderThickness="1"
+                Visibility="{Binding ShowAdminBanner, Converter={StaticResource BoolToVis}}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xEA18;" FontSize="16"
+                           Foreground="{StaticResource WarningTextBrush}" Margin="0,0,10,0" />
+                <Button DockPanel.Dock="Right" Content="{l:Loc Admin.Restart}" Tag="&#xE7EF;"
+                        Command="{Binding RestartAsAdminCommand}" />
+                <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource WarningTextBrush}"
+                           Text="{l:Loc Admin.Banner}" />
+            </DockPanel>
+        </Border>
+
+        <!-- Tabs -->
+        <TabControl Grid.Row="2" x:Name="Tabs" Margin="8,0,8,0">
+
+            <!-- hosts file -->
+            <TabItem Header="{l:Loc Tab.HostsFile}" Tag="&#xE8A5;">
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <WrapPanel DockPanel.Dock="Top" Margin="-4,-4,0,6">
+                            <Button Style="{StaticResource SubtleButton}" Content="{l:Loc Hosts.Reload}" Tag="&#xE72C;"
+                                    Command="{Binding ReloadHostsCommand}" />
+                            <Button Style="{StaticResource SubtleButton}" Content="{l:Loc Hosts.Preview}" Tag="&#xE7B3;"
+                                    Command="{Binding GeneratedPreviewCommand}" ToolTip="{l:Loc Hosts.PreviewTip}" />
+                            <Border Style="{StaticResource ToolbarSeparator}" />
+                            <Button Style="{StaticResource SubtleButton}" Content="{l:Loc Hosts.OpenEditor}" Tag="&#xE70F;"
+                                    Command="{Binding OpenHostsInEditorCommand}" />
+                            <Button Style="{StaticResource SubtleButton}" Content="{l:Loc Hosts.OpenFolder}" Tag="&#xE838;"
+                                    Command="{Binding OpenFolderCommand}" CommandParameter="{Binding HostsPath}" />
+                            <Border Style="{StaticResource ToolbarSeparator}" />
+                            <Button Style="{StaticResource DangerSubtleButton}" Content="{l:Loc Hosts.RestoreDefault}" Tag="&#xE777;"
+                                    Command="{Binding RestoreDefaultHostsCommand}" />
+                        </WrapPanel>
+                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="12" Text="{Binding HostsPath}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="{Binding HostsPreviewInfo}" />
+                        </StackPanel>
+                        <TextBox Style="{StaticResource CodeBox}" IsReadOnly="True" Text="{Binding HostsPreview, Mode=OneWay}" />
+                    </DockPanel>
+                </Border>
+            </TabItem>
+
+            <!-- Own entries -->
+            <TabItem x:Name="EntriesTab" Header="{l:Loc Tab.Entries}" Tag="&#xE8FD;">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="240" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Groups -->
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Padding="8">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="6,2,0,6">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource SubtleButton}" Tag="&#xE710;"
+                                        Padding="8,4" MinHeight="28" ToolTip="{l:Loc Groups.New}" Command="{Binding NewGroupCommand}" />
+                                <TextBlock Text="{l:Loc Groups.Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6,0,0">
+                                <Button Style="{StaticResource SubtleButton}" Tag="&#xE8AC;" Padding="8,4" MinHeight="28"
+                                        ToolTip="{l:Loc Groups.Rename}" Command="{Binding RenameGroupCommand}" />
+                                <Button Style="{StaticResource SubtleButton}" Tag="&#xE74D;" Padding="8,4" MinHeight="28"
+                                        ToolTip="{l:Loc Groups.Delete}" Command="{Binding DeleteGroupCommand}" />
+                                <Border Style="{StaticResource ToolbarSeparator}" Margin="4,4" />
+                                <Button Style="{StaticResource SubtleButton}" Tag="&#xE73E;" Padding="8,4" MinHeight="28"
+                                        ToolTip="{l:Loc Groups.EnableAllTip}" Command="{Binding EnableGroupCommand}" />
+                                <Button Style="{StaticResource SubtleButton}" Tag="&#xE711;" Padding="8,4" MinHeight="28"
+                                        ToolTip="{l:Loc Groups.DisableAllTip}" Command="{Binding DisableGroupCommand}" />
+                            </StackPanel>
+                            <ListBox x:Name="GroupList" ItemsSource="{Binding GroupItems}" SelectedItem="{Binding SelectedGroup}"
+                                     BorderThickness="0" Background="Transparent"
+                                     ItemContainerStyle="{StaticResource NavListItem}"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="{l:Loc Groups.Enable}" Command="{Binding EnableGroupCommand}" />
+                                        <MenuItem Header="{l:Loc Groups.Disable}" Command="{Binding DisableGroupCommand}" />
+                                        <Separator />
+                                        <MenuItem Header="{l:Loc Groups.NewMenu}" Command="{Binding NewGroupCommand}" />
+                                        <MenuItem Header="{l:Loc Groups.RenameMenu}" Command="{Binding RenameGroupCommand}" />
+                                        <MenuItem Header="{l:Loc Groups.DeleteMenu}" Command="{Binding DeleteGroupCommand}" />
+                                    </ContextMenu>
+                                </ListBox.ContextMenu>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:GroupItem}">
+                                        <DockPanel>
+                                            <CheckBox DockPanel.Dock="Left" IsChecked="{Binding State, Mode=OneWay}"
+                                                      Click="GroupCheckBox_Click" Margin="0,0,8,0" VerticalAlignment="Center"
+                                                      ToolTip="{l:Loc Groups.ToggleTip}" />
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" FontSize="11"
+                                                       Foreground="{StaticResource SubTextBrush}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                            <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="13"
+                                                       Foreground="{StaticResource SubTextBrush}" Margin="0,0,8,0" DockPanel.Dock="Left" />
+                                            <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Table -->
+                    <Border Grid.Column="2" Style="{StaticResource Card}" Padding="0">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" Margin="8,8,8,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <WrapPanel Grid.Column="0" Orientation="Horizontal">
+                                    <Button Style="{StaticResource SubtleButton}" Content="{l:Loc Common.Add}" Tag="&#xE710;"
+                                            Command="{Binding AddEntryCommand}" ToolTip="{l:Loc Entries.AddTip}" />
+                                    <Button Style="{StaticResource SubtleButton}" Content="{l:Loc Common.Edit}" Tag="&#xE70F;"
+                                            Command="{Binding EditEntryCommand}" ToolTip="{l:Loc Entries.EditTip}" />
+                                    <Button Style="{StaticResource DangerSubtleButton}" Content="{l:Loc Common.Delete}" Tag="&#xE74D;"
+                                            Command="{Binding DeleteEntriesCommand}" ToolTip="{l:Loc Entries.DeleteTip}" />
+                                    <Border Style="{StaticResource ToolbarSeparator}" />
+                                    <Button Style="{StaticResource SubtleButton}" Content="{l:Loc Entries.Enable}" Tag="&#xE73E;"
+                                            Command="{Binding EnableEntriesCommand}" ToolTip="{l:Loc Entries.EnableTip}" />
+                                    <Button Style="{StaticResource SubtleButton}" Content="{l:Loc Entries.Disable}" Tag="&#xE711;"
+                                            Command="{Binding DisableEntriesCommand}" ToolTip="{l:Loc Entries.DisableTip}" />
+                                    <Button Style="{StaticResource SubtleButton}" Content="{l:Loc Entries.Group}" Tag="&#xE8EC;"
+                                            Command="{Binding AssignGroupCommand}" ToolTip="{l:Loc Entries.GroupTip}" />
+                                    <Border Style="{StaticResource ToolbarSeparator}" />
+                                    <Button Style="{StaticResource SubtleButton}" Content="{l:Loc Entries.Import}" Tag="&#xE8B5;"
+                                            Command="{Binding ImportFromHostsCommand}" ToolTip="{l:Loc Entries.ImportTip}" />
+                                </WrapPanel>
+                                <Grid Grid.Column="1" Width="220" VerticalAlignment="Top" Margin="8,0,0,0">
+                                    <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=150}"
+                                             Padding="28,5,6,5" />
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" Margin="9,0,0,0" FontSize="13"
+                                               Foreground="{StaticResource SubTextBrush}" IsHitTestVisible="False" HorizontalAlignment="Left" />
+                                    <TextBlock Text="{l:Loc Entries.Search}" Margin="29,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                               Foreground="{StaticResource DisabledTextBrush}"
+                                               Visibility="{Binding Text, ElementName=SearchBox, Converter={StaticResource EmptyToVis}}" />
+                                </Grid>
+                            </Grid>
+
+                            <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="12,6,12,8"
+                                       Text="{l:Loc Entries.KeyboardHint}" />
+
+                            <DataGrid x:Name="EntriesGrid" ItemsSource="{Binding EntriesView}" Margin="4,0,4,0"
+                                      SelectionChanged="EntriesGrid_SelectionChanged"
+                                      PreviewKeyDown="EntriesGrid_PreviewKeyDown"
+                                      PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown"
+                                      BeginningEdit="EntriesGrid_BeginningEdit"
+                                      CellEditEnding="EntriesGrid_CellEditEnding">
+                                <DataGrid.RowStyle>
+                                    <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Enabled}" Value="False">
+                                                <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsValid}" Value="False">
+                                                <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
+                                                <Setter Property="ToolTip" Value="{l:Loc Entries.InvalidTip}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGrid.RowStyle>
+                                <DataGrid.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="{l:Loc Entries.Enable}" Command="{Binding EnableEntriesCommand}">
+                                            <MenuItem.Icon><TextBlock Style="{StaticResource Icon}" Text="&#xE73E;" /></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="{l:Loc Entries.Disable}" Command="{Binding DisableEntriesCommand}">
+                                            <MenuItem.Icon><TextBlock Style="{StaticResource Icon}" Text="&#xE711;" /></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="{l:Loc Entries.Toggle}" InputGestureText="{l:Loc Key.Space}" Command="{Binding ToggleEntriesCommand}" />
+                                        <Separator />
+                                        <MenuItem Header="{l:Loc Entries.EditMenu}" InputGestureText="{l:Loc Key.Enter}" Command="{Binding EditEntryCommand}">
+                                            <MenuItem.Icon><TextBlock Style="{StaticResource Icon}" Text="&#xE70F;" /></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="{l:Loc Entries.AssignGroupMenu}" Command="{Binding AssignGroupCommand}">
+                                            <MenuItem.Icon><TextBlock Style="{StaticResource Icon}" Text="&#xE8EC;" /></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="{l:Loc Entries.Duplicate}" Command="{Binding DuplicateEntriesCommand}" />
+                                        <MenuItem Header="{l:Loc Entries.CopyLines}" Command="{Binding CopyEntriesCommand}">
+                                            <MenuItem.Icon><TextBlock Style="{StaticResource Icon}" Text="&#xE8C8;" /></MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator />
+                                        <MenuItem Header="{l:Loc Common.Delete}" InputGestureText="{l:Loc Key.Delete}" Command="{Binding DeleteEntriesCommand}">
+                                            <MenuItem.Icon><TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" /></MenuItem.Icon>
+                                        </MenuItem>
+                                    </ContextMenu>
+                                </DataGrid.ContextMenu>
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="{l:Loc Col.Active}" Width="58" SortMemberPath="Enabled" CanUserResize="False">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <CheckBox IsChecked="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}"
+                                                          HorizontalAlignment="Center" Focusable="False" Click="EntryCheckBox_Click" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="{l:Loc Col.Ip}" Width="150" Binding="{Binding Ip}"
+                                                        ElementStyle="{StaticResource MonoCellText}" EditingElementStyle="{StaticResource CellEditBox}" />
+                                    <DataGridTextColumn Header="{l:Loc Col.Host}" Width="2*" Binding="{Binding Host}"
+                                                        ElementStyle="{StaticResource MonoCellText}" EditingElementStyle="{StaticResource CellEditBox}" />
+                                    <DataGridTextColumn Header="{l:Loc Col.Comment}" Width="2*" Binding="{Binding Comment}"
+                                                        ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellEditBox}" />
+                                    <DataGridTemplateColumn Header="{l:Loc Col.Group}" Width="1.2*" SortMemberPath="Group">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Group}" Style="{StaticResource CellText}" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                        <DataGridTemplateColumn.CellEditingTemplate>
+                                            <DataTemplate>
+                                                <ComboBox IsEditable="True" MinHeight="0" Padding="4,2"
+                                                          Text="{Binding Group, UpdateSourceTrigger=LostFocus}"
+                                                          ItemsSource="{Binding DataContext.GroupNames, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                          Loaded="GroupCombo_Loaded" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellEditingTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- Remote sources -->
+            <TabItem Header="{l:Loc Tab.Sources}" Tag="&#xE774;">
+                <Border Style="{StaticResource Card}" Padding="0">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="8,8,8,4" LastChildFill="False">
+                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                                <Button Style="{StaticResource SubtleButton}" Content="{l:Loc Common.Add}" Tag="&#xE710;" Command="{Binding AddSourceCommand}" />
+                                <Button Style="{StaticResource SubtleButton}" Content="{l:Loc Common.Edit}" Tag="&#xE70F;" Command="{Binding EditSourceCommand}" />
+                                <Button Style="{StaticResource DangerSubtleButton}" Content="{l:Loc Common.Remove}" Tag="&#xE74D;" Command="{Binding RemoveSourceCommand}" />
+                                <Border Style="{StaticResource ToolbarSeparator}" />
+                                <Button Style="{StaticResource SubtleButton}" Content="{l:Loc Sources.UpdateSelected}" Tag="&#xE72C;"
+                                        Command="{Binding UpdateSelectedSourcesCommand}" />
+                                <Button Style="{StaticResource SubtleButton}" Content="{l:Loc Sources.UpdateAll}" Tag="&#xE896;"
+                                        Command="{Binding UpdateAllSourcesCommand}" ToolTip="F5" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="12,6,12,8" Text="{l:Loc Sources.Hint}" />
+                        <TextBlock DockPanel.Dock="Bottom" Text="{Binding SourceStats}" FontWeight="SemiBold" Margin="12,8,12,0" />
+
+                        <DataGrid x:Name="SourcesGrid" ItemsSource="{Binding Sources}" IsReadOnly="True" Margin="4,0"
+                                  SelectionChanged="SourcesGrid_SelectionChanged"
+                                  PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown"
+                                  MouseDoubleClick="SourcesGrid_MouseDoubleClick">
+                            <DataGrid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="{l:Loc Sources.UpdateMenu}" Command="{Binding UpdateSelectedSourcesCommand}" />
+                                    <MenuItem Header="{l:Loc Entries.EditMenu}" Command="{Binding EditSourceCommand}" />
+                                    <Separator />
+                                    <MenuItem Header="{l:Loc Common.Remove}" Command="{Binding RemoveSourceCommand}" />
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="{l:Loc Col.Active}" Width="58" SortMemberPath="Enabled" CanUserResize="False">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}"
+                                                      HorizontalAlignment="Center" Focusable="False" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="{l:Loc Col.Name}" Width="1.4*" Binding="{Binding Name}" ElementStyle="{StaticResource CellText}" />
+                                <DataGridTextColumn Header="URL" Width="2*" Binding="{Binding Url}" ElementStyle="{StaticResource MonoCellText}" />
+                                <DataGridTextColumn Header="{l:Loc Col.Entries}" Width="90" Binding="{Binding EntryCount, StringFormat=N0}">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource CellText}">
+                                            <Setter Property="HorizontalAlignment" Value="Right" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="{l:Loc Col.LastUpdate}" Width="140"
+                                                    Binding="{Binding LastUpdate, StringFormat=g, TargetNullValue='–'}"
+                                                    ElementStyle="{StaticResource CellText}" />
+                                <DataGridTemplateColumn Header="{l:Loc Col.Status}" Width="1.4*" SortMemberPath="HttpStatus">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" ToolTip="{Binding StatusText}">
+                                                <Ellipse x:Name="Dot" Width="8" Height="8" Margin="0,0,8,0" Fill="#B0B0B0" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding StatusText}" Style="{StaticResource CellText}" />
+                                            </StackPanel>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding HttpStatus}" Value="200">
+                                                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource SuccessBrush}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding HttpStatus}" Value="304">
+                                                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource SuccessBrush}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding ShowsError}" Value="True">
+                                                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource DangerBrush}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsUpdating}" Value="True">
+                                                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource AccentBrush}" />
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+            </TabItem>
+
+            <!-- Whitelist -->
+            <TabItem Header="{l:Loc Tab.Whitelist}" Tag="&#xE930;">
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                            <TextBlock Style="{StaticResource Heading}" Text="{l:Loc Whitelist.Title}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="{l:Loc Whitelist.Hint}" />
+                        </StackPanel>
+                        <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,8,0,0" Text="{Binding WhitelistInfo}" />
+                        <TextBox Style="{StaticResource CodeBox}"
+                                 Text="{Binding WhitelistText, UpdateSourceTrigger=PropertyChanged, Delay=400}" />
+                    </DockPanel>
+                </Border>
+            </TabItem>
+
+            <!-- Backups -->
+            <TabItem Header="{l:Loc Tab.Backups}" Tag="&#xE81C;">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="480" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Padding="0">
+                        <DockPanel>
+                            <WrapPanel DockPanel.Dock="Top" Margin="8,8,8,4">
+                                <Button Style="{StaticResource SubtleButton}" Content="{l:Loc Backups.Restore}" Tag="&#xE777;"
+                                        Command="{Binding RestoreBackupCommand}" />
+                                <Button Style="{StaticResource SubtleButton}" Content="{l:Loc Backups.CreateNow}" Tag="&#xE78C;"
+                                        Command="{Binding CreateBackupCommand}" />
+                                <Button Style="{StaticResource DangerSubtleButton}" Content="{l:Loc Common.Delete}" Tag="&#xE74D;"
+                                        Command="{Binding DeleteBackupCommand}" />
+                                <Button Style="{StaticResource SubtleButton}" Tag="&#xE72C;" ToolTip="{l:Loc Backups.Reload}"
+                                        Command="{Binding RefreshBackupsCommand}" />
+                                <Button Style="{StaticResource SubtleButton}" Tag="&#xE838;" ToolTip="{l:Loc Backups.OpenFolder}"
+                                        Command="{Binding OpenFolderCommand}" CommandParameter="{Binding BackupPath}" />
+                            </WrapPanel>
+                            <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="12,6,12,8" Text="{l:Loc Backups.Hint}" />
+                            <ListView ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}" SelectionMode="Single" Margin="4,0">
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Header="{l:Loc Col.Date}" Width="150"
+                                                        DisplayMemberBinding="{Binding Created, StringFormat=G}" />
+                                        <GridViewColumn Header="{l:Loc Col.Size}" Width="80" DisplayMemberBinding="{Binding SizeText}" />
+                                        <GridViewColumn Header="{l:Loc Col.File}" Width="220" DisplayMemberBinding="{Binding FileName}" />
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+                        </DockPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource Card}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Heading}" Text="{l:Loc Backups.Preview}" />
+                            <TextBox Style="{StaticResource CodeBox}" IsReadOnly="True" Text="{Binding BackupPreview, Mode=OneWay}" />
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- Settings -->
+            <TabItem Header="{l:Loc Tab.Settings}" Tag="&#xE713;">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel MaxWidth="920" HorizontalAlignment="Left" Margin="0,0,8,12">
+
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="16">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Heading}" Text="{l:Loc Settings.General}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="200" />
+                                        <ColumnDefinition Width="240" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{l:Loc Settings.Language}" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding LanguageOptions}" DisplayMemberPath="Name"
+                                              SelectedValuePath="Value" SelectedValue="{Binding SelectedLanguage}" />
+                                    <TextBlock Grid.Column="2" Style="{StaticResource Hint}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                               Text="{l:Loc Settings.LanguageHint}" />
+                                </Grid>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0">
+                                    <Run Text="{l:Loc Settings.Website}" />
+                                    <Hyperlink NavigateUri="https://www.hostspal.net" RequestNavigate="Hyperlink_RequestNavigate">hostspal.net</Hyperlink>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="16">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Heading}" Text="{l:Loc Settings.Tray}" />
+                                <CheckBox IsChecked="{Binding TrayAutostart}" IsEnabled="{Binding IsAdmin}" Content="{l:Loc Settings.TrayAutostart}" />
+                                <CheckBox Margin="0,8,0,0" IsChecked="{Binding Settings.CloseToTray}" Content="{l:Loc Settings.CloseToTray}" />
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="{l:Loc Settings.TrayHint}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="16">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Heading}" Text="{l:Loc Settings.Merger}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,0,4" Text="{l:Loc Settings.BlockIp}" />
+                                <RadioButton GroupName="BlockIp" IsChecked="{Binding Settings.UseZeroIp}" Content="{l:Loc Settings.ZeroIp}" />
+                                <RadioButton GroupName="BlockIp" IsChecked="{Binding Settings.UseLoopbackIp}" Content="127.0.0.1" />
+                                <CheckBox Margin="0,12,0,0" IsChecked="{Binding Settings.SpreadBlockIps}" Content="{l:Loc Settings.Spread}"
+                                          IsEnabled="{Binding Settings.UseZeroIp}" />
+                                <TextBlock Style="{StaticResource Hint}" Margin="26,2,0,0" Text="{l:Loc Settings.SpreadHint}" />
+                                <StackPanel Orientation="Horizontal" Margin="26,6,0,0">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE916;" Margin="0,0,6,0" Foreground="{StaticResource SubTextBrush}" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="{Binding Settings.LastDnsLoadText}" />
+                                </StackPanel>
+                                <CheckBox Margin="0,12,0,0" IsChecked="{Binding Settings.FlushDns}" Content="{l:Loc Settings.FlushDns}" />
+                                <TextBlock Style="{StaticResource Hint}" Margin="26,2,0,0" Text="{l:Loc Settings.FlushDnsHint}" />
+                                <CheckBox Margin="0,8,0,0" IsChecked="{Binding Settings.CompactMode}" Content="{l:Loc Settings.Compact}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="16">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Heading}" Text="{l:Loc Settings.Safety}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="300" />
+                                        <ColumnDefinition Width="100" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="{l:Loc Settings.MaxBackups}" VerticalAlignment="Center" />
+                                    <TextBox Grid.Column="1" Text="{Binding Settings.MaxBackups, UpdateSourceTrigger=LostFocus}" />
+                                    <TextBlock Grid.Row="1" Text="{l:Loc Settings.HttpTimeout}" VerticalAlignment="Center" />
+                                    <TextBox Grid.Row="1" Grid.Column="1" Margin="0,8,0,0"
+                                             Text="{Binding Settings.HttpTimeoutSeconds, UpdateSourceTrigger=LostFocus}" />
+                                </Grid>
+                                <CheckBox Margin="0,12,0,0" IsChecked="{Binding Settings.SetReadOnly}" Content="{l:Loc Settings.ReadOnly}" />
+                                <TextBlock Style="{StaticResource Hint}" Margin="26,2,0,0" Text="{l:Loc Settings.ReadOnlyHint}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="16">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Heading}" Text="{l:Loc Sync.Title}" />
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10" Text="{l:Loc Sync.Intro}" />
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="200" />
+                                        <ColumnDefinition Width="240" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{l:Loc Sync.Interval}" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding SyncIntervalOptions}" DisplayMemberPath="Name"
+                                              SelectedValuePath="Value" SelectedValue="{Binding Settings.SyncIntervalHours}" />
+                                </Grid>
+                                <CheckBox Margin="0,12,0,0" IsChecked="{Binding Settings.SyncOnStartup}" Content="{l:Loc Sync.OnStartup}" />
+                                <TextBlock Style="{StaticResource Hint}" Margin="26,2,0,0" Text="{l:Loc Sync.OnStartupHint}" />
+
+                                <TextBlock Style="{StaticResource FieldLabel}" Margin="0,16,0,6" Text="{l:Loc Sync.Timeouts}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="380" />
+                                        <ColumnDefinition Width="100" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{l:Loc Sync.NetworkWait}" VerticalAlignment="Center" />
+                                    <TextBox Grid.Column="1" Text="{Binding Settings.NetworkWaitSeconds, UpdateSourceTrigger=LostFocus}" />
+                                </Grid>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="{l:Loc Sync.TimeoutsHint}" />
+
+                                <WrapPanel Margin="0,14,0,0">
+                                    <Button Content="{l:Loc Sync.CreateTask}" Tag="&#xE787;" Style="{StaticResource AccentButton}"
+                                            Margin="0,0,8,0" Command="{Binding CreateTaskCommand}" />
+                                    <Button Content="{l:Loc Sync.RunNow}" Tag="&#xE768;" Margin="0,0,8,0" Command="{Binding RunTaskCommand}"
+                                            ToolTip="{l:Loc Sync.RunNowTip}" />
+                                    <Button Content="{l:Loc Sync.RemoveTask}" Tag="&#xE74D;" Command="{Binding RemoveTaskCommand}" />
+                                </WrapPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE946;" Margin="0,0,6,0" Foreground="{StaticResource SubTextBrush}" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="{Binding TaskStatus}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE81C;" Margin="0,0,6,0" Foreground="{StaticResource SubTextBrush}" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="{Binding Settings.LastSyncText}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE823;" Margin="0,0,6,0" Foreground="{StaticResource SubTextBrush}" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="{Binding Settings.NextSyncText}" />
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Sync.Command}" />
+                                <TextBox IsReadOnly="True" FontFamily="{StaticResource MonoFont}" FontSize="12"
+                                         Text="{Binding SilentCommand, Mode=OneWay}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="16">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Heading}" Text="{l:Loc Install.Title}" />
+                                <TextBlock Style="{StaticResource Hint}" Text="{Binding InstallStatus}" />
+                                <WrapPanel Margin="0,12,0,0">
+                                    <Button Content="{l:Loc Install.Install}" Tag="&#xE896;" Style="{StaticResource AccentButton}"
+                                            Margin="0,0,8,0" Command="{Binding InstallCommand}" ToolTip="{l:Loc Install.InstallTip}" />
+                                    <Button Content="{l:Loc Install.Uninstall}" Tag="&#xE74D;" Command="{Binding UninstallCommand}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="16">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Heading}" Text="{l:Loc Updates.Title}" />
+                                <TextBlock Style="{StaticResource Hint}" Text="{Binding CurrentVersionText}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Updates.Feed}" />
+                                <TextBox FontFamily="{StaticResource MonoFont}" FontSize="12"
+                                         Text="{Binding Settings.UpdateFeedUrl, UpdateSourceTrigger=LostFocus}" />
+                                <CheckBox Margin="0,10,0,0" IsChecked="{Binding Settings.CheckUpdatesOnStart}" Content="{l:Loc Updates.CheckOnStart}" />
+                                <CheckBox Margin="0,6,0,0" IsChecked="{Binding Settings.AutoInstallUpdates}" Content="{l:Loc Updates.AutoInstall}" />
+                                <TextBlock Style="{StaticResource Hint}" Margin="26,2,0,0" Text="{l:Loc Updates.Hint}" />
+                                <WrapPanel Margin="0,12,0,0">
+                                    <Button Content="{l:Loc Updates.Check}" Tag="&#xE895;" Margin="0,0,8,0" Command="{Binding CheckUpdatesCommand}" />
+                                    <Button Content="{l:Loc Updates.Install}" Tag="&#xE896;" Style="{StaticResource AccentButton}"
+                                            Command="{Binding InstallUpdateCommand}"
+                                            Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVis}}" />
+                                </WrapPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="{Binding UpdateStatus}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="16">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Heading}" Text="{l:Loc Data.Title}" />
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10" Text="{Binding DataLocationText}" />
+                                <WrapPanel Margin="0,0,0,12">
+                                    <Button Content="{l:Loc Data.Export}" Tag="&#xEDE1;" Margin="0,0,8,0" Command="{Binding ExportConfigCommand}"
+                                            ToolTip="{l:Loc Data.ExportTip}" />
+                                    <Button Content="{l:Loc Data.Import}" Tag="&#xE8B5;" Command="{Binding ImportConfigCommand}" />
+                                </WrapPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Text="{l:Loc Data.Config}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ConfigPath}" FontFamily="{StaticResource MonoFont}"
+                                               FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <Button Grid.Row="0" Grid.Column="2" Style="{StaticResource SubtleButton}" Tag="&#xE838;"
+                                            Command="{Binding OpenFolderCommand}" CommandParameter="{Binding ConfigPath}" />
+                                    <TextBlock Grid.Row="1" Text="{l:Loc Tab.Backups}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding BackupPath}" FontFamily="{StaticResource MonoFont}"
+                                               FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <Button Grid.Row="1" Grid.Column="2" Style="{StaticResource SubtleButton}" Tag="&#xE838;"
+                                            Command="{Binding OpenFolderCommand}" CommandParameter="{Binding BackupPath}" />
+                                    <TextBlock Grid.Row="2" Text="{l:Loc Data.Cache}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CachePath}" FontFamily="{StaticResource MonoFont}"
+                                               FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <Button Grid.Row="2" Grid.Column="2" Style="{StaticResource SubtleButton}" Tag="&#xE838;"
+                                            Command="{Binding OpenFolderCommand}" CommandParameter="{Binding CachePath}" />
+                                    <TextBlock Grid.Row="3" Text="{l:Loc Data.Log}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding LogPath}" FontFamily="{StaticResource MonoFont}"
+                                               FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <Button Grid.Row="3" Grid.Column="2" Style="{StaticResource SubtleButton}" Tag="&#xE838;"
+                                            Command="{Binding OpenFolderCommand}" CommandParameter="{Binding LogPath}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Padding="16">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Heading}" Text="{l:Loc About.Title}" />
+                                <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Text="{l:Loc About.Short}" />
+                                <WrapPanel Margin="0,12,0,0">
+                                    <Button Content="{l:Loc About.Button}" Tag="&#xE946;" Click="About_Click" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <!-- Status bar -->
+        <Grid Grid.Row="3" Margin="0,10,0,0">
+            <ProgressBar VerticalAlignment="Top" IsIndeterminate="{Binding IsBusy}"
+                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+            <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0" Background="#FAFAFA" Padding="20,7">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource Hint}" Text="{Binding EntryStats}" Margin="16,0,0,0" />
+                    <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" FontSize="12" ToolTip="{Binding StatusText}" />
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

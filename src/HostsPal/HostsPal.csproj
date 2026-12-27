@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- NotifyIcon for the tray, see Views\TrayIcon.cs -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- DPI awareness comes from app.manifest -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+
+    <AssemblyName>HostsPal</AssemblyName>
+    <RootNamespace>HostsPal</RootNamespace>
+    <StartupObject>HostsPal.Program</StartupObject>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\hostspal.ico</ApplicationIcon>
+
+    <Product>HostsPal</Product>
+    <Description>HostsPal – hosts file manager for Windows</Description>
+    <Version>1.0.0</Version>
+    <Copyright>© 2026 HostsPal</Copyright>
+
+    <SatelliteResourceLanguages>de;en</SatelliteResourceLanguages>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\hostspal.ico" />
+    <!-- Sharp logo for the About window -->
+    <Resource Include="..\..\assets\branding\hostspal-256.png" Link="Assets\hostspal-256.png" />
+    <!-- Language files: one JSON per language, see Infrastructure\Loc.cs -->
+    <EmbeddedResource Include="Resources\Lang\*.json" LogicalName="HostsPal.Lang.%(Filename).json" />
+    <!-- License texts for the About window -->
+    <EmbeddedResource Include="..\..\LICENSE" LogicalName="HostsPal.LICENSE.txt" />
+    <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.md" LogicalName="HostsPal.THIRD-PARTY-NOTICES.txt" />
+  </ItemGroup>
+
+  <!-- Not part of the WPF SDK's implicit usings -->
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+    <!-- Only the tray icon uses Windows Forms -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+</Project>

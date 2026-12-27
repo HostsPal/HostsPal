@@ -1,0 +1,33 @@
+<Window x:Class="HostsPal.Views.EntryDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:HostsPal.Infrastructure"
+        Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner"
+        Width="500">
+    <StackPanel Margin="20,12,20,16">
+        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Col.Ip}" />
+        <ComboBox x:Name="IpBox" IsEditable="True" FontFamily="{StaticResource MonoFont}" />
+
+        <TextBlock x:Name="HostLabel" Style="{StaticResource FieldLabel}" Text="{l:Loc EntryDialog.Host}" />
+        <TextBox x:Name="HostBox" FontFamily="{StaticResource MonoFont}" TextWrapping="NoWrap"
+                 VerticalScrollBarVisibility="Auto" />
+
+        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc EntryDialog.Comment}" />
+        <TextBox x:Name="CommentBox" />
+
+        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc EntryDialog.Group}" />
+        <ComboBox x:Name="GroupBox" IsEditable="True" />
+
+        <CheckBox x:Name="EnabledBox" Margin="0,14,0,0" Content="{l:Loc EntryDialog.Active}" />
+
+        <Border x:Name="ErrorBox" Margin="0,12,0,0" Padding="10,6" CornerRadius="4" Visibility="Collapsed"
+                Background="{StaticResource DangerSoftBrush}">
+            <TextBlock x:Name="ErrorText" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" />
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="{l:Loc Common.Save}" Style="{StaticResource AccentButton}" MinWidth="100" IsDefault="True" Click="Ok_Click" />
+            <Button Content="{l:Loc Common.Cancel}" MinWidth="100" Margin="8,0,0,0" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>
