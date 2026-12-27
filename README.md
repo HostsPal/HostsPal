@@ -1,4 +1,9 @@
-<p align="center"><img src="assets/branding/hostspal-logo.svg" alt="HostsPal" width="300"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/hostspal-logo-dark.svg">
+    <img src="assets/branding/hostspal-logo.svg" alt="HostsPal" width="263">
+  </picture>
+</p>
 
 # HostsPal – hosts file manager for Windows
 
