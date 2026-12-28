@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 – 2026-12-28
 
 - User interface also in Spanish, French, Italian, Dutch, Polish and Portuguese
 - Dark theme: follows Windows or can be set in the settings
