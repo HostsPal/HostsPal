@@ -24,7 +24,8 @@
     <Version>1.0.0</Version>
     <Copyright>© 2026 HostsPal</Copyright>
 
-    <SatelliteResourceLanguages>de;en</SatelliteResourceLanguages>
+    <!-- all texts come from Resources\Lang -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
   </PropertyGroup>
 

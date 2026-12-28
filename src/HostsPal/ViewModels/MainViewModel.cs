@@ -118,6 +118,25 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
+    public IReadOnlyList<Option<string>> ThemeOptions { get; } = new[]
+    {
+        new Option<string>(Theme.Auto, Loc.T("Settings.ThemeSystem")),
+        new Option<string>(Theme.Light, Loc.T("Settings.ThemeLight")),
+        new Option<string>(Theme.Dark, Loc.T("Settings.ThemeDark"))
+    };
+
+    public string SelectedTheme
+    {
+        get => Settings.Theme;
+        set
+        {
+            if (value == Settings.Theme) return;
+            Settings.Theme = value;
+            OnPropertyChanged();
+            Theme.Apply(value);
+        }
+    }
+
     // --- Program updates ---
     private UpdateInfo? _availableUpdate;
     private string _updateStatus = "";

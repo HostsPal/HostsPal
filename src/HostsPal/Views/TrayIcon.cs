@@ -32,6 +32,8 @@ public sealed class TrayIcon : IDisposable
         _offIcon = CreateGrayIcon(_onIcon);
 
         _menu = new WinForms.ContextMenuStrip { ShowImageMargin = false, ShowCheckMargin = true };
+        ApplyTheme();
+        Theme.Changed += ApplyTheme;
         var header = new WinForms.ToolStripMenuItem($"HostsPal {AppState.Version}") { Enabled = false };
         _protection = new WinForms.ToolStripMenuItem(Loc.T("Tray.Protection"));
         _protection.Click += (_, _) => ToggleRequested?.Invoke();
@@ -63,6 +65,12 @@ public sealed class TrayIcon : IDisposable
             Visible = true
         };
         _icon.MouseClick += (_, e) => { if (e.Button == WinForms.MouseButtons.Left) OpenRequested?.Invoke(); };
+    }
+
+    private void ApplyTheme()
+    {
+        if (Theme.IsDark) _menu.Renderer = new DarkMenuRenderer();
+        else _menu.RenderMode = WinForms.ToolStripRenderMode.ManagerRenderMode;
     }
 
     /// <summary>Shows the current state in icon, tooltip and menu.</summary>
@@ -115,10 +123,52 @@ public sealed class TrayIcon : IDisposable
 
     public void Dispose()
     {
+        Theme.Changed -= ApplyTheme;
         _icon.Visible = false;
         _icon.Dispose();
         _menu.Dispose();
         _onIcon.Dispose();
         _offIcon.Dispose();
+    }
+}
+
+/// <summary>Tray menu in the colors of Themes\Dark.xaml.</summary>
+internal sealed class DarkMenuRenderer() : WinForms.ToolStripProfessionalRenderer(new Colors())
+{
+    private static readonly Color Back = Color.FromArgb(0x2F, 0x2F, 0x2F);
+    private static readonly Color Hover = Color.FromArgb(0x42, 0x42, 0x42);
+    private static readonly Color Line = Color.FromArgb(0x48, 0x48, 0x48);
+    private static readonly Color Text = Color.FromArgb(0xF2, 0xF2, 0xF2);
+    private static readonly Color Disabled = Color.FromArgb(0x9A, 0x9A, 0x9A);
+
+    protected override void OnRenderItemText(WinForms.ToolStripItemTextRenderEventArgs e) =>
+        WinForms.TextRenderer.DrawText(e.Graphics, e.Text, e.TextFont, e.TextRectangle, e.Item.Enabled ? Text : Disabled, e.TextFormat);
+
+    protected override void OnRenderItemCheck(WinForms.ToolStripItemImageRenderEventArgs e)
+    {
+        var r = e.ImageRectangle;
+        using var pen = new Pen(e.Item.Enabled ? Text : Disabled, Math.Max(1.5f, r.Width / 10f));
+        e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        e.Graphics.DrawLines(pen,
+        [
+            new PointF(r.X + r.Width * 0.2f, r.Y + r.Height * 0.52f),
+            new PointF(r.X + r.Width * 0.42f, r.Y + r.Height * 0.74f),
+            new PointF(r.X + r.Width * 0.82f, r.Y + r.Height * 0.28f)
+        ]);
+    }
+
+    private sealed class Colors : WinForms.ProfessionalColorTable
+    {
+        public override Color ToolStripDropDownBackground => Back;
+        public override Color ImageMarginGradientBegin => Back;
+        public override Color ImageMarginGradientMiddle => Back;
+        public override Color ImageMarginGradientEnd => Back;
+        public override Color MenuBorder => Line;
+        public override Color MenuItemBorder => Hover;
+        public override Color MenuItemSelected => Hover;
+        public override Color MenuItemSelectedGradientBegin => Hover;
+        public override Color MenuItemSelectedGradientEnd => Hover;
+        public override Color SeparatorDark => Line;
+        public override Color SeparatorLight => Back;
     }
 }

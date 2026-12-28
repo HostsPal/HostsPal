@@ -18,7 +18,7 @@ Get-ChildItem $src -Recurse -Include *.cs, *.xaml | Where-Object { $_.FullName -
     foreach ($m in [regex]::Matches($text, 'Loc\.T\(([^;]*?)\)')) {
         foreach ($k in [regex]::Matches($m.Groups[1].Value, '"([A-Z][A-Za-z0-9]*\.[A-Za-z0-9.]+)"')) { [void]$used.Add($k.Groups[1].Value) }
     }
-    foreach ($m in [regex]::Matches($text, '\{l:Loc ([A-Za-z0-9.]+)\}')) { [void]$used.Add($m.Groups[1].Value) }
+    foreach ($m in [regex]::Matches($text, '\{(?:l|inf):Loc ([A-Za-z0-9.]+)\}')) { [void]$used.Add($m.Groups[1].Value) }
 }
 
 $en = Read-Lang (Join-Path $langDir 'en.json')
@@ -30,7 +30,8 @@ if ($missing) { "Missing in en.json:"; $missing | ForEach-Object { "  $_" }; $pr
 $unused = $en.Keys | Where-Object { -not $used.Contains($_) } | Sort-Object
 if ($unused) { "Unused keys in en.json (info):"; $unused | ForEach-Object { "  $_" } }
 
-function Placeholders($s) { ([regex]::Matches($s, '\{(\d+)') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique) -join ',' }
+# {0:N0}, {1:g} … including the format
+function Placeholders($s) { ([regex]::Matches($s, '\{\d+[^}]*\}') | ForEach-Object { $_.Value } | Sort-Object -Unique) -join ',' }
 
 Get-ChildItem $langDir -Filter *.json | Where-Object Name -ne 'en.json' | ForEach-Object {
     $lang = Read-Lang $_.FullName

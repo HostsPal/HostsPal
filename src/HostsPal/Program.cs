@@ -20,7 +20,7 @@ public static class Program
             AppPaths.HostsPath = Path.GetFullPath(options.HostsFile);
 
         // UI language (also used for texts written by the background sync)
-        Loc.Init(ConfigService.PeekLanguage());
+        Loc.Init(ConfigService.PeekSetting("language"));
 
         if (options.SilentUpdate)
             return SilentUpdater.Run(options.Force);
@@ -33,6 +33,9 @@ public static class Program
             return 0;
         }
 
+        // Dialogs before and during (un)installation: closing one must not end the program
+        if (!gui) App.Create().ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
         // Request administrator rights (also for --install/--uninstall)
         if (!Admin.IsAdministrator() && !options.NoElevate && !AppPaths.IsCustomHostsPath)
         {
@@ -40,7 +43,7 @@ public static class Program
                 return 0;                      // the elevated instance is running, this one exits
             if (options.Install || options.Uninstall)
             {
-                MessageBox.Show(Loc.T("Program.NeedAdmin"), "HostsPal", MessageBoxButton.OK, MessageBoxImage.Warning);
+                Dialogs.Warn(Loc.T("Program.NeedAdmin"));
                 return 2;
             }
             AppState.ElevationDeclined = true; // user declined → read-only mode
@@ -55,13 +58,12 @@ public static class Program
             {
                 var cfg = ConfigService.Load(out _);
                 InstallService.Install(cfg.Settings);
-                MessageBox.Show(Loc.T("Program.Installed", InstallService.InstallDir), "HostsPal",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
+                Dialogs.Info(Loc.T("Program.Installed", InstallService.InstallDir));
                 return 0;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Loc.T("Program.InstallFailed", ex.Message), "HostsPal", MessageBoxButton.OK, MessageBoxImage.Error);
+                Dialogs.Error(Loc.T("Program.InstallFailed", ex.Message));
                 return 1;
             }
         }
@@ -72,8 +74,6 @@ public static class Program
             return 0;
         }
 
-        var app = new App();
-        app.InitializeComponent();
-        return app.Run();
+        return App.Create().Run();
     }
 }

@@ -176,8 +176,7 @@ public static class InstallService
     /// <summary>Interactive uninstallation; true if HostsPal was removed.</summary>
     public static bool UninstallInteractive()
     {
-        if (MessageBox.Show(Loc.T("Uninstall.Confirm"),
-                "HostsPal", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+        if (!Dialogs.Confirm(Loc.T("Uninstall.Confirm")))
             return false;
 
         // A running instance keeps the EXE locked
@@ -186,11 +185,9 @@ public static class InstallService
 
         var cfg = ConfigService.Load(out _);
 
-        var hosts = MessageBox.Show(Loc.T("Uninstall.ResetHosts"),
-            "HostsPal", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes);
+        var hosts = Dialogs.Show(Loc.T("Uninstall.ResetHosts"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes);
 
-        var data = MessageBox.Show(Loc.T("Uninstall.DeleteData", AppPaths.ProgramDataDir),
-            "HostsPal", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+        bool deleteData = Dialogs.Confirm(Loc.T("Uninstall.DeleteData", AppPaths.ProgramDataDir), warning: true);
 
         try
         {
@@ -202,18 +199,18 @@ public static class InstallService
         catch (Exception ex)
         {
             Logger.Error("Uninstall: " + ex);
-            MessageBox.Show(Loc.T("Uninstall.Error", ex.Message), "HostsPal", MessageBoxButton.OK, MessageBoxImage.Error);
+            Dialogs.Error(Loc.T("Uninstall.Error", ex.Message));
         }
 
         try { File.Delete(ShortcutPath); } catch { /* ignorieren */ }
         try { Registry.LocalMachine.DeleteSubKeyTree(UninstallKey, throwOnMissingSubKey: false); } catch { /* ignorieren */ }
         Logger.Info("HostsPal uninstalled");
 
-        MessageBox.Show(Loc.T("Uninstall.Done"), "HostsPal", MessageBoxButton.OK, MessageBoxImage.Information);
+        Dialogs.Info(Loc.T("Uninstall.Done"));
 
         // A running EXE cannot delete itself: a hidden cmd.exe does it after exit
         var targets = new List<string> { InstallDir };
-        if (data == MessageBoxResult.Yes) targets.Add(AppPaths.ProgramDataDir);
+        if (deleteData) targets.Add(AppPaths.ProgramDataDir);
         var rm = string.Join(" & ", targets.Select(t => $"rmdir /s /q \"{t}\""));
         Process.Start(new ProcessStartInfo("cmd.exe", $"/c ping 127.0.0.1 -n 4 >nul & {rm}")
         {

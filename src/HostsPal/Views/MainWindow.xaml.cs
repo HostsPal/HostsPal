@@ -32,6 +32,8 @@ public partial class MainWindow : Window
         // Take over the results of a background sync
         Activated += (_, _) => _vm.ReloadExternalChanges();
         RestorePlacement();
+        foreach (var part in new FrameworkElement[] { Header, HeaderProtection, HeaderActions })
+            part.SizeChanged += (_, _) => { if (!_fittingHeader) Dispatcher.BeginInvoke(FitHeader); };
 
         // Permanent icon in the notification area
         _tray = new TrayIcon();
@@ -78,6 +80,32 @@ public partial class MainWindow : Window
     {
         if (await _vm.PauseProtectionAsync(minutes) && !IsVisible && _vm.Settings.BlockingPausedUntil is DateTime until)
             _tray.ShowBalloon(Loc.T("Tray.PausedTitle"), Loc.T("Tray.PausedText", until));
+    }
+
+    private bool _fittingHeader;
+
+    /// <summary>Not enough room in the header: first the text of the "pending" note goes, then the one of the update button.</summary>
+    private void FitHeader()
+    {
+        if (_fittingHeader) return;
+        _fittingHeader = true; // the layout passes below raise SizeChanged again
+        try
+        {
+            PendingLabel.Visibility = Visibility.Visible;
+            UpdateListsButton.Content = Loc.T("Header.UpdateAndApply");
+            if (!Fits()) PendingLabel.Visibility = Visibility.Collapsed;
+            if (!Fits()) UpdateListsButton.Content = null;
+            Header.InvalidateMeasure();
+            UpdateLayout();
+        }
+        finally { _fittingHeader = false; }
+
+        bool Fits()
+        {
+            UpdateLayout();
+            HeaderActions.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return HeaderTitle.DesiredSize.Width + HeaderProtection.DesiredSize.Width + HeaderActions.DesiredSize.Width <= Header.ActualWidth;
+        }
     }
 
     private void PauseButton_Click(object sender, RoutedEventArgs e)

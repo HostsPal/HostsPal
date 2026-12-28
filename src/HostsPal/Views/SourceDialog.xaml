@@ -6,8 +6,8 @@
         Width="620">
     <StackPanel Margin="20,12,20,16">
         <TextBlock x:Name="PresetLabel" Style="{StaticResource FieldLabel}" Text="{l:Loc SourceDialog.Preset}" />
-        <ListBox x:Name="PresetBox" SelectionChanged="PresetBox_SelectionChanged" Padding="4" Background="White"
-                 BorderBrush="{StaticResource CardBorderBrush}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+        <ListBox x:Name="PresetBox" SelectionChanged="PresetBox_SelectionChanged" Padding="4" Background="{DynamicResource InputBrush}"
+                 BorderBrush="{DynamicResource CardBorderBrush}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                  KeyboardNavigation.TabNavigation="Once">
             <ListBox.ItemContainerStyle>
                 <Style TargetType="ListBoxItem" BasedOn="{StaticResource NavListItem}">
@@ -24,10 +24,10 @@
                 <DataTemplate>
                     <StackPanel Margin="4,0">
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding Size}" Foreground="{StaticResource SubTextBrush}" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Size}" Foreground="{DynamicResource SubTextBrush}" />
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                <Border Margin="8,0,0,0" Padding="6,0" CornerRadius="3" Background="{StaticResource AccentSoftBrush}" VerticalAlignment="Center">
+                                <Border Margin="8,0,0,0" Padding="6,0" CornerRadius="3" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Center">
                                     <Border.Style>
                                         <Style TargetType="Border">
                                             <Style.Triggers>
@@ -37,11 +37,11 @@
                                             </Style.Triggers>
                                         </Style>
                                     </Border.Style>
-                                    <TextBlock Text="{Binding Badge}" FontSize="11.5" Foreground="{StaticResource AccentPressedBrush}" />
+                                    <TextBlock Text="{Binding Badge}" FontSize="11.5" Foreground="{DynamicResource AccentTextBrush}" />
                                 </Border>
                             </StackPanel>
                         </DockPanel>
-                        <TextBlock Text="{Binding Text}" Foreground="{StaticResource SubTextBrush}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Text}" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" />
                     </StackPanel>
                 </DataTemplate>
             </ListBox.ItemTemplate>
@@ -56,8 +56,8 @@
         <CheckBox x:Name="EnabledBox" Margin="0,14,0,0" Content="{l:Loc SourceDialog.Active}" />
 
         <Border x:Name="ErrorBox" Margin="0,12,0,0" Padding="10,6" CornerRadius="4" Visibility="Collapsed"
-                Background="{StaticResource DangerSoftBrush}">
-            <TextBlock x:Name="ErrorText" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" />
+                Background="{DynamicResource DangerSoftBrush}">
+            <TextBlock x:Name="ErrorText" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
         </Border>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">

@@ -24,8 +24,8 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <DockPanel Grid.Row="0" Margin="20,16,20,10" LastChildFill="False">
-            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+        <DockPanel x:Name="Header" Grid.Row="0" Margin="20,16,20,10" LastChildFill="False">
+            <StackPanel x:Name="HeaderTitle" DockPanel.Dock="Left" Orientation="Horizontal">
                 <ContentControl Width="40" Height="40" Content="{StaticResource LogoMark}" />
                 <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
                     <TextBlock Text="HostsPal" FontSize="20" FontWeight="SemiBold" />
@@ -34,22 +34,22 @@
             </StackPanel>
 
             <!-- Protection on/off (same switch as in the tray menu) -->
-            <Border DockPanel.Dock="Left" Margin="28,0,0,0" Height="36" VerticalAlignment="Center"
+            <Border x:Name="HeaderProtection" DockPanel.Dock="Left" Margin="28,0,12,0" Height="36" VerticalAlignment="Center"
                     CornerRadius="18" Padding="14,0,12,0" BorderThickness="1">
                 <Border.Style>
                     <Style TargetType="Border">
-                        <Setter Property="Background" Value="#E8F5E9" />
-                        <Setter Property="BorderBrush" Value="#B9DDBD" />
+                        <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource SuccessBorderBrush}" />
                         <Setter Property="ToolTip" Value="{l:Loc Header.ProtectionTip}" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding ProtectionEnabled}" Value="False">
-                                <Setter Property="Background" Value="{StaticResource WarningSoftBrush}" />
-                                <Setter Property="BorderBrush" Value="{StaticResource WarningBorderBrush}" />
+                                <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource WarningBorderBrush}" />
                             </DataTrigger>
                             <!-- writing / Windows loading: neutral look, explanation as tooltip -->
                             <DataTrigger Binding="{Binding HasActivity}" Value="True">
-                                <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
-                                <Setter Property="BorderBrush" Value="#B5D3F0" />
+                                <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
                                 <Setter Property="ToolTip" Value="{l:Loc Header.ActivityTip}" />
                             </DataTrigger>
                         </Style.Triggers>
@@ -63,15 +63,15 @@
                         <TextBlock.Style>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource Icon}">
                                 <Setter Property="Text" Value="&#xEA18;" />
-                                <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding ProtectionEnabled}" Value="False">
-                                        <Setter Property="Foreground" Value="{StaticResource WarningTextBrush}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}" />
                                     </DataTrigger>
                                     <!-- spinning sync icon while something is happening -->
                                     <DataTrigger Binding="{Binding HasActivity}" Value="True">
                                         <Setter Property="Text" Value="&#xE895;" />
-                                        <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
                                         <DataTrigger.EnterActions>
                                             <BeginStoryboard x:Name="Spin">
                                                 <Storyboard>
@@ -92,17 +92,17 @@
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Text" Value="{l:Loc Header.ProtectionOn}" />
-                                <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
                                 <Setter Property="FontWeight" Value="SemiBold" />
                                 <Setter Property="MinWidth" Value="96" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding ProtectionEnabled}" Value="False">
                                         <Setter Property="Text" Value="{Binding ProtectionOffText}" />
-                                        <Setter Property="Foreground" Value="{StaticResource WarningTextBrush}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}" />
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding HasActivity}" Value="True">
                                         <Setter Property="Text" Value="{Binding Activity}" />
-                                        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
                                         <Setter Property="FontWeight" Value="Normal" />
                                         <Setter Property="MinWidth" Value="230" />
                                     </DataTrigger>
@@ -129,25 +129,25 @@
                 </StackPanel>
             </Border>
 
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <Border Background="{StaticResource WarningSoftBrush}" BorderBrush="{StaticResource WarningBorderBrush}"
+            <StackPanel x:Name="HeaderActions" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningBorderBrush}"
                         BorderThickness="1" CornerRadius="16" Padding="12,0" Margin="0,0,12,0"
                         Height="32" VerticalAlignment="Center"
                         Visibility="{Binding PendingChanges, Converter={StaticResource BoolToVis}}"
                         ToolTip="{l:Loc Header.PendingTip}">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Ellipse Width="7" Height="7" Fill="#C98A00" Margin="0,0,7,0" VerticalAlignment="Center" />
-                        <TextBlock Text="{l:Loc Header.Pending}" Foreground="{StaticResource WarningTextBrush}" FontSize="12"
+                        <Ellipse Width="7" Height="7" Fill="{DynamicResource WarningDotBrush}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="PendingLabel" Margin="7,0,0,0" Text="{l:Loc Header.Pending}" Foreground="{DynamicResource WarningTextBrush}" FontSize="12"
                                    VerticalAlignment="Center" />
                     </StackPanel>
                 </Border>
                 <Button Style="{StaticResource SubtleButton}" Margin="0,0,8,0" Tag="&#xE896;"
-                        Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"
+                        Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"
                         Command="{Binding InstallUpdateCommand}"
                         Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVis}}"
                         Content="{Binding AvailableUpdate.VersionText}" ContentStringFormat="{l:Loc Header.UpdateAvailable}"
                         ToolTip="{l:Loc Header.UpdateTip}" />
-                <Button Content="{l:Loc Header.UpdateAndApply}" Tag="&#xE895;" Margin="0,0,8,0"
+                <Button x:Name="UpdateListsButton" AutomationProperties.Name="{l:Loc Header.UpdateAndApply}" Content="{l:Loc Header.UpdateAndApply}" Tag="&#xE895;" Margin="0,0,8,0"
                         Command="{Binding UpdateAndApplyCommand}" ToolTip="{l:Loc Header.UpdateAndApplyTip}" />
                 <Button Content="{l:Loc Header.Apply}" Tag="&#xE74E;" Style="{StaticResource AccentButton}" Padding="16,5"
                         Command="{Binding ApplyCommand}" ToolTip="{l:Loc Header.ApplyTip}" />
@@ -156,14 +156,14 @@
 
         <!-- Admin banner -->
         <Border Grid.Row="1" Margin="20,0,20,10" Padding="12,8" CornerRadius="6"
-                Background="{StaticResource WarningSoftBrush}" BorderBrush="{StaticResource WarningBorderBrush}" BorderThickness="1"
+                Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1"
                 Visibility="{Binding ShowAdminBanner, Converter={StaticResource BoolToVis}}">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xEA18;" FontSize="16"
-                           Foreground="{StaticResource WarningTextBrush}" Margin="0,0,10,0" />
+                           Foreground="{DynamicResource WarningTextBrush}" Margin="0,0,10,0" />
                 <Button DockPanel.Dock="Right" Content="{l:Loc Admin.Restart}" Tag="&#xE7EF;"
                         Command="{Binding RestartAsAdminCommand}" />
-                <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource WarningTextBrush}"
+                <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource WarningTextBrush}"
                            Text="{l:Loc Admin.Banner}" />
             </DockPanel>
         </Border>
@@ -247,9 +247,9 @@
                                                       Click="GroupCheckBox_Click" Margin="0,0,8,0" VerticalAlignment="Center"
                                                       ToolTip="{l:Loc Groups.ToggleTip}" />
                                             <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" FontSize="11"
-                                                       Foreground="{StaticResource SubTextBrush}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                                       Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="6,0,0,0" />
                                             <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="13"
-                                                       Foreground="{StaticResource SubTextBrush}" Margin="0,0,8,0" DockPanel.Dock="Left" />
+                                                       Foreground="{DynamicResource SubTextBrush}" Margin="0,0,8,0" DockPanel.Dock="Left" />
                                             <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                         </DockPanel>
                                     </DataTemplate>
@@ -288,9 +288,9 @@
                                     <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=150}"
                                              Padding="28,5,6,5" />
                                     <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" Margin="9,0,0,0" FontSize="13"
-                                               Foreground="{StaticResource SubTextBrush}" IsHitTestVisible="False" HorizontalAlignment="Left" />
+                                               Foreground="{DynamicResource SubTextBrush}" IsHitTestVisible="False" HorizontalAlignment="Left" />
                                     <TextBlock Text="{l:Loc Entries.Search}" Margin="29,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
-                                               Foreground="{StaticResource DisabledTextBrush}"
+                                               Foreground="{DynamicResource DisabledTextBrush}"
                                                Visibility="{Binding Text, ElementName=SearchBox, Converter={StaticResource EmptyToVis}}" />
                                 </Grid>
                             </Grid>
@@ -308,10 +308,10 @@
                                     <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding Enabled}" Value="False">
-                                                <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}" />
+                                                <Setter Property="Foreground" Value="{DynamicResource DisabledTextBrush}" />
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding IsValid}" Value="False">
-                                                <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
+                                                <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
                                                 <Setter Property="ToolTip" Value="{l:Loc Entries.InvalidTip}" />
                                             </DataTrigger>
                                         </Style.Triggers>
@@ -437,21 +437,21 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" ToolTip="{Binding StatusText}">
-                                                <Ellipse x:Name="Dot" Width="8" Height="8" Margin="0,0,8,0" Fill="#B0B0B0" VerticalAlignment="Center" />
+                                                <Ellipse x:Name="Dot" Width="8" Height="8" Margin="0,0,8,0" Fill="{DynamicResource NeutralDotBrush}" VerticalAlignment="Center" />
                                                 <TextBlock Text="{Binding StatusText}" Style="{StaticResource CellText}" />
                                             </StackPanel>
                                             <DataTemplate.Triggers>
                                                 <DataTrigger Binding="{Binding HttpStatus}" Value="200">
-                                                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource SuccessBrush}" />
+                                                    <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource SuccessBrush}" />
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding HttpStatus}" Value="304">
-                                                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource SuccessBrush}" />
+                                                    <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource SuccessBrush}" />
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding ShowsError}" Value="True">
-                                                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource DangerBrush}" />
+                                                    <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource DangerBrush}" />
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding IsUpdating}" Value="True">
-                                                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource AccentBrush}" />
+                                                    <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource AccentBrush}" />
                                                 </DataTrigger>
                                             </DataTemplate.Triggers>
                                         </DataTemplate>
@@ -506,8 +506,8 @@
                                     <GridView>
                                         <GridViewColumn Header="{l:Loc Col.Date}" Width="150"
                                                         DisplayMemberBinding="{Binding Created, StringFormat=G}" />
-                                        <GridViewColumn Header="{l:Loc Col.Size}" Width="80" DisplayMemberBinding="{Binding SizeText}" />
-                                        <GridViewColumn Header="{l:Loc Col.File}" Width="220" DisplayMemberBinding="{Binding FileName}" />
+                                        <GridViewColumn Header="{l:Loc Col.Size}" Width="96" DisplayMemberBinding="{Binding SizeText}" />
+                                        <GridViewColumn Header="{l:Loc Col.File}" Width="210" DisplayMemberBinding="{Binding FileName}" />
                                     </GridView>
                                 </ListView.View>
                             </ListView>
@@ -533,14 +533,21 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="200" />
-                                        <ColumnDefinition Width="240" />
+                                        <ColumnDefinition Width="270" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
                                     <TextBlock Text="{l:Loc Settings.Language}" VerticalAlignment="Center" />
                                     <ComboBox Grid.Column="1" ItemsSource="{Binding LanguageOptions}" DisplayMemberPath="Name"
                                               SelectedValuePath="Value" SelectedValue="{Binding SelectedLanguage}" />
                                     <TextBlock Grid.Column="2" Style="{StaticResource Hint}" Margin="12,0,0,0" VerticalAlignment="Center"
                                                Text="{l:Loc Settings.LanguageHint}" />
+                                    <TextBlock Grid.Row="1" Text="{l:Loc Settings.Theme}" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                    <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" ItemsSource="{Binding ThemeOptions}" DisplayMemberPath="Name"
+                                              SelectedValuePath="Value" SelectedValue="{Binding SelectedTheme}" />
                                 </Grid>
                                 <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0">
                                     <Run Text="{l:Loc Settings.Website}" />
@@ -568,7 +575,7 @@
                                           IsEnabled="{Binding Settings.UseZeroIp}" />
                                 <TextBlock Style="{StaticResource Hint}" Margin="26,2,0,0" Text="{l:Loc Settings.SpreadHint}" />
                                 <StackPanel Orientation="Horizontal" Margin="26,6,0,0">
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE916;" Margin="0,0,6,0" Foreground="{StaticResource SubTextBrush}" />
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE916;" Margin="0,0,6,0" Foreground="{DynamicResource SubTextBrush}" />
                                     <TextBlock Style="{StaticResource Hint}" Text="{Binding Settings.LastDnsLoadText}" />
                                 </StackPanel>
                                 <CheckBox Margin="0,12,0,0" IsChecked="{Binding Settings.FlushDns}" Content="{l:Loc Settings.FlushDns}" />
@@ -590,9 +597,9 @@
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
-                                    <TextBlock Text="{l:Loc Settings.MaxBackups}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{l:Loc Settings.MaxBackups}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
                                     <TextBox Grid.Column="1" Text="{Binding Settings.MaxBackups, UpdateSourceTrigger=LostFocus}" />
-                                    <TextBlock Grid.Row="1" Text="{l:Loc Settings.HttpTimeout}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="1" Text="{l:Loc Settings.HttpTimeout}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
                                     <TextBox Grid.Row="1" Grid.Column="1" Margin="0,8,0,0"
                                              Text="{Binding Settings.HttpTimeoutSeconds, UpdateSourceTrigger=LostFocus}" />
                                 </Grid>
@@ -609,7 +616,7 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="200" />
-                                        <ColumnDefinition Width="240" />
+                                        <ColumnDefinition Width="270" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="{l:Loc Sync.Interval}" VerticalAlignment="Center" />
                                     <ComboBox Grid.Column="1" ItemsSource="{Binding SyncIntervalOptions}" DisplayMemberPath="Name"
@@ -624,7 +631,7 @@
                                         <ColumnDefinition Width="380" />
                                         <ColumnDefinition Width="100" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{l:Loc Sync.NetworkWait}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{l:Loc Sync.NetworkWait}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
                                     <TextBox Grid.Column="1" Text="{Binding Settings.NetworkWaitSeconds, UpdateSourceTrigger=LostFocus}" />
                                 </Grid>
                                 <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="{l:Loc Sync.TimeoutsHint}" />
@@ -637,15 +644,15 @@
                                     <Button Content="{l:Loc Sync.RemoveTask}" Tag="&#xE74D;" Command="{Binding RemoveTaskCommand}" />
                                 </WrapPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE946;" Margin="0,0,6,0" Foreground="{StaticResource SubTextBrush}" />
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE946;" Margin="0,0,6,0" Foreground="{DynamicResource SubTextBrush}" />
                                     <TextBlock Style="{StaticResource Hint}" Text="{Binding TaskStatus}" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE81C;" Margin="0,0,6,0" Foreground="{StaticResource SubTextBrush}" />
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE81C;" Margin="0,0,6,0" Foreground="{DynamicResource SubTextBrush}" />
                                     <TextBlock Style="{StaticResource Hint}" Text="{Binding Settings.LastSyncText}" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE823;" Margin="0,0,6,0" Foreground="{StaticResource SubTextBrush}" />
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE823;" Margin="0,0,6,0" Foreground="{DynamicResource SubTextBrush}" />
                                     <TextBlock Style="{StaticResource Hint}" Text="{Binding Settings.NextSyncText}" />
                                 </StackPanel>
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Sync.Command}" />
@@ -749,7 +756,7 @@
         <Grid Grid.Row="3" Margin="0,10,0,0">
             <ProgressBar VerticalAlignment="Top" IsIndeterminate="{Binding IsBusy}"
                          Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
-            <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0" Background="#FAFAFA" Padding="20,7">
+            <Border BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,1,0,0" Background="{DynamicResource StatusBarBrush}" Padding="20,7">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Right" Style="{StaticResource Hint}" Text="{Binding EntryStats}" Margin="16,0,0,0" />
                     <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" FontSize="12" ToolTip="{Binding StatusText}" />

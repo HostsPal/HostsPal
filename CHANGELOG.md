@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- User interface also in Spanish, French, Italian, Dutch, Polish and Portuguese
+- Dark theme: follows Windows or can be set in the settings
+- Own message windows, in the language and colors of the program
+- The header adapts to narrow windows
+
 ## 1.0.0 – 2026-12-27
 
 First public release.

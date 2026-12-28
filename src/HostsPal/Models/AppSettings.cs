@@ -38,6 +38,11 @@ public sealed class AppSettings : ObservableObject
     /// <summary>"auto" (Windows display language) or a language code.</summary>
     public string Language { get => _language; set => SetField(ref _language, string.IsNullOrWhiteSpace(value) ? Loc.Auto : value); }
 
+    private string _theme = Infrastructure.Theme.Auto;
+
+    /// <summary>"auto" (as set in Windows), "light" or "dark".</summary>
+    public string Theme { get => _theme; set => SetField(ref _theme, Infrastructure.Theme.Normalize(value)); }
+
     // --- Protection / tray ---
     private bool _blockingEnabled = true;
     private bool _closeToTray = true;

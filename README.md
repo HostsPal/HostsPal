@@ -8,7 +8,8 @@
 # HostsPal – hosts file manager for Windows
 
 Blocks ads, trackers and malware sites with the Windows hosts file. One EXE, built with C#, .NET 10 and WPF,
-without NuGet packages. The user interface is in English and German.
+without NuGet packages. The user interface is available in English, German, Spanish, French, Italian,
+Dutch, Polish and Portuguese, with a light and a dark theme.
 
 [Website](https://www.hostspal.net) · [Download](https://www.hostspal.net/download/windows/HostsPal.exe) · [Android app](https://github.com/HostsPal/HostsPal-Android)
 

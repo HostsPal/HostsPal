@@ -17,7 +17,16 @@ public static class Loc
     {
         ("en", "English"),
         ("de", "Deutsch"),
+        ("es", "Español"),
+        ("fr", "Français"),
+        ("it", "Italiano"),
+        ("nl", "Nederlands"),
+        ("pl", "Polski"),
+        ("pt", "Português"),
     };
+
+    /// <summary>Windows display language, read before <see cref="Init"/> changes the culture.</summary>
+    private static readonly string WindowsLanguage = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
     private static Dictionary<string, string>? _strings;
     private static Dictionary<string, string>? _fallback;
@@ -43,8 +52,7 @@ public static class Loc
     {
         if (!string.IsNullOrWhiteSpace(setting) && setting != Auto && Languages.Any(l => l.Code == setting))
             return setting;
-        var system = CultureInfo.InstalledUICulture.TwoLetterISOLanguageName;
-        return Languages.Any(l => l.Code == system) ? system : "en";
+        return Languages.Any(l => l.Code == WindowsLanguage) ? WindowsLanguage : "en";
     }
 
     public static string T(string key)

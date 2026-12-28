@@ -67,7 +67,7 @@ public static class ConfigService
     }
 
     /// <summary>Reads only the language, before the UI exists.</summary>
-    public static string? PeekLanguage()
+    public static string? PeekSetting(string name)
     {
         try
         {
@@ -75,7 +75,7 @@ public static class ConfigService
             using var doc = JsonDocument.Parse(File.ReadAllText(AppPaths.ConfigFile, Encoding.UTF8),
                 new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
             return doc.RootElement.TryGetProperty("settings", out var s) &&
-                   s.TryGetProperty("language", out var l) && l.ValueKind == JsonValueKind.String
+                   s.TryGetProperty(name, out var l) && l.ValueKind == JsonValueKind.String
                 ? l.GetString()
                 : null;
         }

@@ -1,4 +1,5 @@
 using System.Windows;
+using HostsPal.Views;
 
 namespace HostsPal.Infrastructure;
 
@@ -11,13 +12,17 @@ public static class Dialogs
         Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive)
         ?? Application.Current?.MainWindow;
 
-    private static MessageBoxResult Show(string text, MessageBoxButton buttons, MessageBoxImage image,
+    public static MessageBoxResult Show(string text, MessageBoxButton buttons, MessageBoxImage image,
         MessageBoxResult def = MessageBoxResult.None)
     {
-        var owner = Owner;
-        return owner != null && owner.IsVisible
-            ? MessageBox.Show(owner, text, Title, buttons, image, def)
-            : MessageBox.Show(text, Title, buttons, image, def);
+        if (Application.Current is { } app)
+        {
+            if (!app.Dispatcher.CheckAccess())
+                return app.Dispatcher.Invoke(() => Show(text, buttons, image, def));
+            try { return MessageWindow.Show(Owner, text, buttons, image, def); }
+            catch (Exception ex) { Logger.Error("Message window: " + ex); }
+        }
+        return MessageBox.Show(text, Title, buttons, image, def);
     }
 
     public static void Info(string text) => Show(text, MessageBoxButton.OK, MessageBoxImage.Information);

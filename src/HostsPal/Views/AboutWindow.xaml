@@ -21,9 +21,9 @@
         <TextBlock Margin="0,14,0,0" TextWrapping="Wrap" Text="{l:Loc About.Description}" />
         <TextBlock Margin="0,8,0,0">
             <Hyperlink NavigateUri="https://www.hostspal.net" RequestNavigate="Link_RequestNavigate"><Run Text="{l:Loc About.Website}" /></Hyperlink>
-            <Run Text="  ·  " Foreground="{StaticResource SubTextBrush}" />
+            <Run Text="  ·  " Foreground="{DynamicResource SubTextBrush}" />
             <Hyperlink NavigateUri="https://github.com/HostsPal/HostsPal" RequestNavigate="Link_RequestNavigate"><Run Text="{l:Loc About.Source}" /></Hyperlink>
-            <Run Text="  ·  " Foreground="{StaticResource SubTextBrush}" />
+            <Run Text="  ·  " Foreground="{DynamicResource SubTextBrush}" />
             <Hyperlink NavigateUri="https://github.com/HostsPal/HostsPal/blob/main/CHANGELOG.md" RequestNavigate="Link_RequestNavigate"><Run Text="{l:Loc About.Changelog}" /></Hyperlink>
         </TextBlock>
 
