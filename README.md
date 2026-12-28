@@ -13,7 +13,10 @@ Dutch, Polish and Portuguese, with a light and a dark theme.
 
 [Website](https://www.hostspal.net) · [Download](https://www.hostspal.net/download/windows/HostsPal.exe) · [Android app](https://github.com/HostsPal/HostsPal-Android)
 
-![HostsPal with its remote sources](assets/screenshot.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-dark.png">
+  <img src="assets/screenshot.png" alt="HostsPal with its remote sources">
+</picture>
 
 ## Why HostsPal
 
