@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 – 2027-01-01
+
+- `--quiet` installs and uninstalls without dialogs, for winget and scripts
+
 ## 1.1.0 – 2026-12-28
 
 - User interface also in Spanish, French, Italian, Dutch, Polish and Portuguese

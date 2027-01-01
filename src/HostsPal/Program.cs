@@ -27,6 +27,9 @@ public static class Program
 
         // Already running? Bring it to the front, without a second UAC prompt.
         bool gui = !options.Install && !options.Uninstall;
+        if (!gui && options.Quiet)
+            return RunQuiet(options, args);
+
         if (gui && SingleInstance.IsRunning())
         {
             SingleInstance.Broadcast(SingleInstance.ShowMessage);
@@ -75,5 +78,26 @@ public static class Program
         }
 
         return App.Create().Run();
+    }
+
+    /// <summary>
+    /// --install/--uninstall with --quiet: no dialogs except the UAC prompt.
+    /// Exit codes: 0 = OK, 1 = error (see the log), 2 = no administrator rights.
+    /// </summary>
+    private static int RunQuiet(CommandLineOptions options, string[] args)
+    {
+        if (!Admin.IsAdministrator())
+            return options.NoElevate ? 2 : Admin.RunElevated(args, wait: true) ?? 2;
+        try
+        {
+            if (options.Uninstall) InstallService.UninstallQuiet();
+            else InstallService.InstallQuiet();
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error((options.Uninstall ? "Uninstall: " : "Installation: ") + ex);
+            return 1;
+        }
     }
 }

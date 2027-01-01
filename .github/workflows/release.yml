@@ -1,4 +1,5 @@
-# Creates the GitHub release for a version tag, with its section of the changelog.
+# Creates the GitHub release for a version tag: its section of the changelog and the EXE from the website.
+# Upload the EXE to the website first. The tag message must contain "SHA-256: <checksum of the EXE>".
 name: Release
 on:
   push:
@@ -16,4 +17,9 @@ jobs:
         run: |
           awk -v v="${TAG#v}" '/^## /{p=($2==v);next} p' CHANGELOG.md > notes.md
           test -s notes.md
-          gh release create "$TAG" --verify-tag --title "HostsPal ${TAG#v}" --notes-file notes.md
+          git fetch -q --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          sha=$(git tag -l --format='%(contents)' "$TAG" | sed -nE 's/^SHA-256: ([0-9a-f]{64})$/\1/p')
+          test -n "$sha"
+          curl -fsS --retry 3 -o HostsPal.exe https://www.hostspal.net/download/windows/HostsPal.exe
+          echo "$sha  HostsPal.exe" | sha256sum -c
+          gh release create "$TAG" HostsPal.exe --verify-tag --title "HostsPal ${TAG#v}" --notes-file notes.md

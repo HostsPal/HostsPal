@@ -28,7 +28,8 @@ public static class InstallService
         string.Equals(Path.GetFullPath(AppPaths.ExePath), Path.GetFullPath(InstalledExe), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Installs or updates HostsPal; returns the path of the installed EXE.</summary>
-    public static string Install(AppSettings settings)
+    /// <param name="trayAutostart">False: only an existing tray autostart is updated.</param>
+    public static string Install(AppSettings settings, bool trayAutostart = true)
     {
         if (!AppPaths.IsSingleFile)
             throw new InvalidOperationException(Loc.T("Install.ErrNotSingleFile"));
@@ -70,11 +71,26 @@ public static class InstallService
             TaskSchedulerService.CreateOrUpdate(settings, InstalledExe);
 
         // Notification area icon at sign-in (protection on/off switch)
-        try { TaskSchedulerService.CreateOrUpdateTray(InstalledExe); }
+        try
+        {
+            if (trayAutostart) TaskSchedulerService.CreateOrUpdateTray(InstalledExe);
+            else TaskSchedulerService.UpdateTrayPath(InstalledExe);
+        }
         catch (Exception ex) { Logger.Warn("Tray autostart could not be set up: " + ex.Message); }
 
         Logger.Info($"Installed to {InstallDir}");
         return InstalledExe;
+    }
+
+    /// <summary>
+    /// Installs or updates without dialogs. The hosts file, the background sync and the autostart are left
+    /// to the setup at the first start, where the user agrees to them.
+    /// </summary>
+    public static void InstallQuiet()
+    {
+        bool wasRunning = SingleInstance.IsRunning();
+        Install(ConfigService.Load(out _).Settings, trayAutostart: false);
+        if (wasRunning) TaskSchedulerService.StartTray();
     }
 
     /// <summary>Moves the data of a portable copy to %ProgramData%\HostsPal.</summary>
@@ -132,6 +148,7 @@ public static class InstallService
             using var key = Registry.LocalMachine.OpenSubKey(UninstallKey, writable: true);
             if (key == null) return;
             key.SetValue("DisplayVersion", version);
+            key.SetValue("QuietUninstallString", QuietUninstallCommand);
             key.SetValue("EstimatedSize", (int)(new FileInfo(InstalledExe).Length / 1024), RegistryValueKind.DWord);
         }
         catch (Exception ex)
@@ -159,6 +176,8 @@ public static class InstallService
         }
     }
 
+    private static string QuietUninstallCommand => $"\"{InstalledExe}\" --uninstall --quiet";
+
     private static void RegisterUninstall()
     {
         using var key = Registry.LocalMachine.CreateSubKey(UninstallKey);
@@ -168,6 +187,7 @@ public static class InstallService
         key.SetValue("DisplayIcon", InstalledExe + ",0");
         key.SetValue("InstallLocation", InstallDir);
         key.SetValue("UninstallString", $"\"{InstalledExe}\" --uninstall");
+        key.SetValue("QuietUninstallString", QuietUninstallCommand);
         key.SetValue("NoModify", 1, RegistryValueKind.DWord);
         key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
         key.SetValue("EstimatedSize", (int)(new FileInfo(InstalledExe).Length / 1024), RegistryValueKind.DWord);
@@ -191,9 +211,7 @@ public static class InstallService
 
         try
         {
-            if (TaskSchedulerService.Exists()) TaskSchedulerService.Delete();
-            foreach (var task in TaskSchedulerService.AllTrayTasks())
-                TaskSchedulerService.DeleteIfExists(task);
+            RemoveTasks();
             if (hosts == MessageBoxResult.Yes) HostsApplier.RestoreWindowsDefault(cfg.Settings);
         }
         catch (Exception ex)
@@ -202,13 +220,51 @@ public static class InstallService
             Dialogs.Error(Loc.T("Uninstall.Error", ex.Message));
         }
 
-        try { File.Delete(ShortcutPath); } catch { /* ignorieren */ }
-        try { Registry.LocalMachine.DeleteSubKeyTree(UninstallKey, throwOnMissingSubKey: false); } catch { /* ignorieren */ }
-        Logger.Info("HostsPal uninstalled");
+        RemoveRegistration();
 
         Dialogs.Info(Loc.T("Uninstall.Done"));
 
-        // A running EXE cannot delete itself: a hidden cmd.exe does it after exit
+        DeleteAfterExit(deleteData);
+        return true;
+    }
+
+    /// <summary>
+    /// Uninstalls without dialogs: takes the blocklists out of the hosts file and keeps own entries,
+    /// sections of other programs and the data folder.
+    /// </summary>
+    public static void UninstallQuiet()
+    {
+        if (!SingleInstance.RequestExit(TimeSpan.FromSeconds(10)))
+            Logger.Warn("Uninstall: the running HostsPal instance did not exit.");
+
+        RemoveTasks();
+        if (HostsFileService.ReadText().Contains(HostsMerger.GeneratedBy, StringComparison.Ordinal))
+        {
+            var cfg = ConfigService.Load(out _);
+            cfg.Settings.BlockingEnabled = false; // not saved, a reinstall starts with protection on
+            HostsApplier.Apply(cfg, skipIfUnchanged: true);
+        }
+        RemoveRegistration();
+        DeleteAfterExit(deleteData: false);
+    }
+
+    private static void RemoveTasks()
+    {
+        if (TaskSchedulerService.Exists()) TaskSchedulerService.Delete();
+        foreach (var task in TaskSchedulerService.AllTrayTasks())
+            TaskSchedulerService.DeleteIfExists(task);
+    }
+
+    private static void RemoveRegistration()
+    {
+        try { File.Delete(ShortcutPath); } catch { /* ignorieren */ }
+        try { Registry.LocalMachine.DeleteSubKeyTree(UninstallKey, throwOnMissingSubKey: false); } catch { /* ignorieren */ }
+        Logger.Info("HostsPal uninstalled");
+    }
+
+    /// <summary>A running EXE cannot delete itself: a hidden cmd.exe does it after exit.</summary>
+    private static void DeleteAfterExit(bool deleteData)
+    {
         var targets = new List<string> { InstallDir };
         if (deleteData) targets.Add(AppPaths.ProgramDataDir);
         var rm = string.Join(" & ", targets.Select(t => $"rmdir /s /q \"{t}\""));
@@ -219,7 +275,6 @@ public static class InstallService
             WindowStyle = ProcessWindowStyle.Hidden,
             WorkingDirectory = Path.GetTempPath()
         });
-        return true;
     }
 
     /// <summary>Starts the installed copy, already elevated.</summary>

@@ -1521,9 +1521,16 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>First start: offer installation and background sync in one step.</summary>
     public void OfferFirstRunSetup()
     {
-        if (!IsAdmin || !AppPaths.IsSingleFile || AppPaths.IsPortable || InstallService.IsRunningInstalledCopy) return;
-        if (!Dialogs.Confirm(Loc.T("Msg.Welcome", InstallService.InstallDir)))
-            return;
+        if (!IsAdmin || !AppPaths.IsSingleFile || AppPaths.IsPortable) return;
+
+        // Installed with --quiet: only the background sync and the autostart are left to set up
+        bool installed = InstallService.IsRunningInstalledCopy;
+        if (installed && TaskSchedulerService.Exists()) return;
+
+        var welcome = Loc.T("Msg.Welcome", InstallService.InstallDir);
+        if (installed) // without the line about the installation
+            welcome = string.Join('\n', welcome.Split('\n').Where(l => !l.Contains(InstallService.InstallDir)));
+        if (!Dialogs.Confirm(welcome)) return;
 
         SaveConfigNow();
         var exe = InstallService.Install(Settings);
@@ -1531,7 +1538,9 @@ public sealed class MainViewModel : ObservableObject
         OnInstallStateChanged();
         RefreshTaskStatus();
 
-        if (Dialogs.Confirm(Loc.T("Msg.SetupDone") + "\n\n" + Loc.T("Msg.StartInstalled")))
+        if (installed)
+            Dialogs.Info(Loc.T("Msg.SetupDone"));
+        else if (Dialogs.Confirm(Loc.T("Msg.SetupDone") + "\n\n" + Loc.T("Msg.StartInstalled")))
         {
             IsRestarting = true;
             StartSuccessor(() => { InstallService.StartInstalled(); return true; });

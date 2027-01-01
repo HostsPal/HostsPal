@@ -61,6 +61,7 @@ and take about 5 s. A hosts file only blocks exact names; for wildcard lists suc
 | Parameter | Effect |
 |---|---|
 | `--install`, `--uninstall` | Install or uninstall |
+| `--quiet` | With `--install` or `--uninstall`: no dialogs. Uninstalling takes the blocklists out of the hosts file and keeps own entries and settings |
 | `--tray` | Start in the notification area |
 | `--silent-update` | Background sync, if due (`--force`: always) |
 | `--no-elevate` | No administrator prompt, read-only |

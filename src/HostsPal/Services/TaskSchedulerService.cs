@@ -200,6 +200,12 @@ public static class TaskSchedulerService
         }
     }
 
+    /// <summary>Starts the tray instance in the session of the user, if the autostart is set up.</summary>
+    public static void StartTray()
+    {
+        if (TrayExists()) RunSchtasks($"/Run /TN \"{TrayTaskName}\"", out _);
+    }
+
     public static void DeleteTray()
     {
         if (RunSchtasks($"/Delete /TN \"{TrayTaskName}\" /F", out var output) != 0)

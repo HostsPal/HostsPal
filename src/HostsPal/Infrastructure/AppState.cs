@@ -19,6 +19,8 @@ public sealed class CommandLineOptions
     public bool Force { get; private set; }
     public bool Install { get; private set; }
     public bool Uninstall { get; private set; }
+    /// <summary>--quiet: (un)install without dialogs, e.g. for winget.</summary>
+    public bool Quiet { get; private set; }
     public bool NoElevate { get; private set; }
     /// <summary>--tray: start hidden in the notification area.</summary>
     public bool Tray { get; private set; }
@@ -44,6 +46,9 @@ public sealed class CommandLineOptions
                     break;
                 case "--uninstall":
                     o.Uninstall = true;
+                    break;
+                case "--quiet":
+                    o.Quiet = true;
                     break;
                 case "--no-elevate":
                     o.NoElevate = true;

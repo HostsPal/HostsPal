@@ -227,6 +227,8 @@ public partial class MainWindow : Window
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
         UpdateService.CleanupOldVersions();
+        if (InstallService.IsRunningInstalledCopy && Admin.IsAdministrator())
+            InstallService.UpdateRegistration(AppState.Version);
 
         if (ConfigService.LoadWarning is { } warning)
             Dialogs.Warn(warning);
