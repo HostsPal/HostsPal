@@ -15,9 +15,9 @@ if (Test-Path $out) { Remove-Item "$out\*.yaml" }
 New-Item -ItemType Directory -Force $out | Out-Null
 
 function Write-Manifest([string]$Name, [string]$Type, [string]$Body) {
-    $text = "# yaml-language-server: `$schema=https://aka.ms/winget-manifest.$Type.1.10.0.schema.json`n`n" +
+    $text = "# yaml-language-server: `$schema=https://aka.ms/winget-manifest.$Type.1.28.0.schema.json`n`n" +
             "PackageIdentifier: HostsPal.HostsPal`nPackageVersion: $version`n$($Body.Trim())`n" +
-            "ManifestType: $Type`nManifestVersion: 1.10.0`n"
+            "ManifestType: $Type`nManifestVersion: 1.28.0`n"
     [IO.File]::WriteAllText("$out\$Name.yaml", $text.Replace("`r`n", "`n"), [Text.UTF8Encoding]::new($false))
 }
 
