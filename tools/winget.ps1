@@ -35,6 +35,7 @@ InstallerSwitches:
   SilentWithProgress: --install --quiet
   Interactive: --install
 UpgradeBehavior: install
+ProductCode: HostsPal
 ElevationRequirement: elevatesSelf
 ReleaseDate: $(([datetime]$latest.published).ToString('yyyy-MM-dd'))
 AppsAndFeaturesEntries:
