@@ -103,8 +103,10 @@ $server = Start-Process python "-m http.server 8123 --bind 127.0.0.1 --directory
 Start-Sleep 3
 & "$PSScriptRoot\winget.ps1" -Url 'http://127.0.0.1:8123/HostsPal.exe'
 $manifest = "$root\publish\winget\manifests\h\HostsPal\HostsPal\$version"
-winget validate --manifest $manifest --disable-interactivity
-Test-That 'manifest valid' ($LASTEXITCODE -eq 0)
+# Older winget versions warn about newer schemas
+$validation = winget validate --manifest $manifest --disable-interactivity | Out-String
+$validation
+Test-That 'manifest valid' ($validation -match 'validation succeeded')
 # winget trusts its own catalog, but not a local manifest: Windows would ask about the unsigned download
 $policy = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Associations'
 New-Item $policy -Force | Out-Null
